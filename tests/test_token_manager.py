@@ -242,6 +242,19 @@ class TestStorage:
             < timedelta(seconds=70)
         )
 
+    async def test_a_string_expires_in_is_accepted(self, tm, db_session, regular_user):
+        """Entra ID may return expires_in as a JSON string."""
+        await tm.store_user_oauth_token(
+            regular_user.id, "trino", "access", expires_in="90"
+        )
+
+        expires_at = _row(db_session, regular_user.id, "trino").expires_at
+        assert (
+            timedelta(seconds=80)
+            < expires_at - datetime.utcnow()
+            < timedelta(seconds=100)
+        )
+
 
 # ---------------------------------------------------------------- retrieval and renewal
 

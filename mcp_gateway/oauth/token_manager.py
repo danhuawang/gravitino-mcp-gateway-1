@@ -112,7 +112,8 @@ class TokenManager:
         values = {
             "access_token_encrypted": access_token_encrypted,
             "refresh_token_encrypted": refresh_token_encrypted,
-            "expires_at": datetime.utcnow() + timedelta(seconds=expires_in),
+            # Some providers (e.g. Entra ID) return expires_in as a JSON string.
+            "expires_at": datetime.utcnow() + timedelta(seconds=int(expires_in)),
         }
         if self._update_stored(user_id, service, values):
             self.db.commit()
